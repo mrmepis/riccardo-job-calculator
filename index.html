@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#172033">
+  <meta name="description" content="A simple calculator for working out your percentage of Riccardo's GST-inclusive or GST-exclusive job amount.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>Riccardo Job Calculator</title>
+  <style>
+    :root{color-scheme:light dark;--bg:#f3f5f8;--panel:#fff;--ink:#172033;--muted:#667085;--line:#e3e7ee;--accent:#2459d3;--good:#087443;--soft:#edf2fb}
+    @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101521;--panel:#192232;--ink:#f2f5fa;--muted:#aab4c4;--line:#303b4d;--accent:#8eafff;--good:#70d7a2;--soft:#222f45}}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+    main{max-width:520px;margin:0 auto;padding:28px 0 40px}.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}.logo{width:46px;height:46px;border-radius:14px;background:#172033;color:white;display:grid;place-items:center;font-weight:800;font-size:21px}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700}h1{font-size:25px;line-height:1.15;margin:2px 0 0;letter-spacing:-.03em}.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 8px 28px #16233a0a}.section{margin-bottom:22px}.section:last-child{margin-bottom:0}.label{display:block;font-weight:700;margin-bottom:10px}.amount-wrap{position:relative}.currency{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:700}input[type=number]{width:100%;font:inherit;font-size:25px;font-weight:700;padding:14px 14px 14px 34px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);outline:none}input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}.segmented{display:grid;grid-template-columns:1fr 1fr;gap:7px;background:var(--bg);padding:5px;border-radius:12px}.segmented button{border:0;border-radius:9px;padding:12px 8px;background:transparent;color:var(--muted);font:inherit;font-weight:650;cursor:pointer}.segmented button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px #00000012}.pct-row{display:flex;align-items:center;gap:15px}input[type=range]{flex:1;accent-color:var(--accent);min-width:0}.pct{font-size:22px;font-weight:800;min-width:56px;text-align:right;font-variant-numeric:tabular-nums}.result{background:var(--soft);border-radius:16px;padding:19px;margin-top:22px}.result-label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:800}.result-value{font-size:clamp(38px,10vw,50px);font-weight:850;letter-spacing:-.045em;color:var(--good);font-variant-numeric:tabular-nums;margin:4px 0 1px}.note{font-size:13px;color:var(--muted)}.details{border-top:1px solid var(--line);margin-top:15px;padding-top:12px;display:grid;gap:8px}.detail{display:flex;justify-content:space-between;gap:12px;font-size:14px}.detail span{color:var(--muted)}.detail strong{font-variant-numeric:tabular-nums}.actions{display:grid;grid-template-columns:1fr auto;gap:9px;margin-top:15px}button.primary,button.secondary{font:inherit;font-weight:750;border-radius:12px;padding:13px 16px;cursor:pointer}button.primary{background:var(--accent);color:white;border:0}button.secondary{background:var(--panel);color:var(--ink);border:1px solid var(--line)}button:active{transform:scale(.99)}.footer{color:var(--muted);font-size:12px;text-align:center;margin:18px 8px 0}.toast{min-height:20px;text-align:center;color:var(--good);font-size:13px;font-weight:650;margin-top:9px}
+  </style>
+</head>
+<body>
+<main>
+  <header class="top"><div class="logo">R</div><div><div class="eyebrow">Workshop tool</div><h1>Riccardo Job Calculator</h1></div></header>
+  <section class="card" aria-label="Job amount calculator">
+    <div class="section">
+      <label class="label" for="amount">Riccardo's job amount</label>
+      <div class="amount-wrap"><span class="currency">$</span><input id="amount" type="number" inputmode="decimal" min="0" step="0.01" value="690" placeholder="0.00"></div>
+    </div>
+    <div class="section">
+      <span class="label">Amount supplied is</span>
+      <div class="segmented" role="group" aria-label="GST basis">
+        <button type="button" id="inclusive" aria-pressed="true">GST inclusive</button>
+        <button type="button" id="exclusive" aria-pressed="false">GST exclusive</button>
+      </div>
+    </div>
+    <div class="section">
+      <label class="label" for="percentage">Your percentage</label>
+      <div class="pct-row"><input id="percentage" type="range" min="0" max="100" step="1" value="60"><output class="pct" id="pctOut">60%</output></div>
+    </div>
+    <div class="result" aria-live="polite">
+      <div class="result-label">Your invoice amount</div>
+      <div class="result-value" id="finalAmount">$376.36</div>
+      <div class="note">GST not charged — not registered for GST.</div>
+      <div class="details">
+        <div class="detail"><span>GST-exclusive job value</span><strong id="exclusiveValue">$627.27</strong></div>
+        <div class="detail"><span>Your share</span><strong id="shareValue">$376.36</strong></div>
+      </div>
+      <div class="actions"><button class="primary" id="copy">Copy invoice amount</button><button class="secondary" id="reset" aria-label="Reset calculator">Reset</button></div>
+      <div class="toast" id="toast" role="status"></div>
+    </div>
+  </section>
+  <p class="footer">Calculations use a 10% GST rate to remove GST from inclusive amounts. Your invoice amount has no GST added.</p>
+</main>
+<script>
+(() => {
+  const amount = document.querySelector('#amount');
+  const percentage = document.querySelector('#percentage');
+  const pctOut = document.querySelector('#pctOut');
+  const finalAmount = document.querySelector('#finalAmount');
+  const exclusiveValue = document.querySelector('#exclusiveValue');
+  const shareValue = document.querySelector('#shareValue');
+  const toast = document.querySelector('#toast');
+  const inc = document.querySelector('#inclusive');
+  const exc = document.querySelector('#exclusive');
+  let basis = 'inclusive';
+  const money = n => new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD'}).format(n);
+  const calculate = () => {
+    const raw = amount.value.trim();
+    const a = Number(raw), p = Number(percentage.value);
+    const valid = raw !== '' && Number.isFinite(a) && a >= 0;
+    pctOut.textContent = `${p}%`;
+    if (!valid) { finalAmount.textContent = '—'; exclusiveValue.textContent = '—'; shareValue.textContent = '—'; return; }
+    const ex = basis === 'inclusive' ? a / 1.1 : a;
+    const share = ex * p / 100;
+    exclusiveValue.textContent = money(ex);
+    shareValue.textContent = money(share);
+    finalAmount.textContent = money(share);
+  };
+  const setBasis = next => { basis = next; inc.setAttribute('aria-pressed',String(next==='inclusive')); exc.setAttribute('aria-pressed',String(next==='exclusive')); calculate(); };
+  inc.addEventListener('click',()=>setBasis('inclusive'));
+  exc.addEventListener('click',()=>setBasis('exclusive'));
+  amount.addEventListener('input',calculate);
+  percentage.addEventListener('input',calculate);
+  document.querySelector('#copy').addEventListener('click',async()=>{
+    if (!amount.value.trim() || !Number.isFinite(Number(amount.value)) || Number(amount.value)<0) {toast.textContent='Enter a valid amount first.';return;}
+    const ex = basis==='inclusive' ? Number(amount.value)/1.1 : Number(amount.value);
+    const value = (ex*Number(percentage.value)/100).toFixed(2);
+    try { await navigator.clipboard.writeText(value); toast.textContent=`Copied $${value} — ready for your invoice.`; }
+    catch { toast.textContent=`Invoice amount: $${value} (select and copy if needed).`; }
+  });
+  document.querySelector('#reset').addEventListener('click',()=>{amount.value='690';percentage.value='60';setBasis('inclusive');toast.textContent='Calculator reset.';});
+  calculate();
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script>
+</body>
+</html>
